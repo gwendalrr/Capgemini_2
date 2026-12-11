@@ -1,4 +1,4 @@
-// Modele d'une boite de nuit (BoiteDTO du back)
+// Modele d'une boite a livres (BoiteDTO du back)
 export interface Boite {
   id: number;
   nom: string;
