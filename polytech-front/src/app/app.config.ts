@@ -7,7 +7,7 @@ import { routes } from './app.routes';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
-    provideHttpClient()
+    provideRouter(routes), // pas encore de routes, ce sera pour le TP2
+    provideHttpClient() // sans ca on peut pas injecter HttpClient dans les services
   ]
 };

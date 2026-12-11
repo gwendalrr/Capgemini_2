@@ -3,30 +3,38 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Reservation } from '../models/reservation.model';
 
+// Service pour les reservations (ReservationController)
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class ReservationService {
-  private readonly http = inject(HttpClient);
-  private readonly apiUrl = '/api/reservations';
+  private apiUrl = '/api/reservations';
+  private http = inject(HttpClient);
 
-  getAll(): Observable<Reservation[]> {
+  getReservations(): Observable<Reservation[]> {
     return this.http.get<Reservation[]>(this.apiUrl);
   }
 
-  getById(id: number): Observable<Reservation> {
+  getReservation(id: number): Observable<Reservation> {
     return this.http.get<Reservation>(`${this.apiUrl}/${id}`);
   }
 
-  create(reservation: Reservation): Observable<Reservation> {
+  // les reservations d'un seul utilisateur, ca servira pour le TP2
+  // (l'url est cote UtilisateurController : /api/utilisateurs/{id}/reservations)
+  getReservationsByUtilisateur(utilisateurId: number): Observable<Reservation[]> {
+    return this.http.get<Reservation[]>(`/api/utilisateurs/${utilisateurId}/reservations`);
+  }
+
+  // le back renvoie 400 si les dates sont pas coherentes
+  createReservation(reservation: Omit<Reservation, 'id'>): Observable<Reservation> {
     return this.http.post<Reservation>(this.apiUrl, reservation);
   }
 
-  update(id: number, reservation: Reservation): Observable<Reservation> {
+  updateReservation(id: number, reservation: Reservation): Observable<Reservation> {
     return this.http.put<Reservation>(`${this.apiUrl}/${id}`, reservation);
   }
 
-  delete(id: number): Observable<void> {
+  deleteReservation(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

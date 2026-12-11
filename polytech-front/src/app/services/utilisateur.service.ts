@@ -3,30 +3,34 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Utilisateur, UtilisateurCreation } from '../models/utilisateur.model';
 
+// Service qui appelle l'API des utilisateurs (UtilisateurController du back)
+// chaque methode renvoie un Observable, la requete part seulement quand on fait .subscribe()
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root' // une seule instance pour toute l'appli
 })
 export class UtilisateurService {
-  private readonly http = inject(HttpClient);
-  private readonly apiUrl = '/api/utilisateurs';
+  // on met /api et le proxy (proxy.conf.json) redirige vers localhost:8080
+  private apiUrl = '/api/utilisateurs';
+  private http = inject(HttpClient);
 
-  getAll(): Observable<Utilisateur[]> {
+  getUtilisateurs(): Observable<Utilisateur[]> {
     return this.http.get<Utilisateur[]>(this.apiUrl);
   }
 
-  getById(id: number): Observable<Utilisateur> {
+  getUtilisateur(id: number): Observable<Utilisateur> {
     return this.http.get<Utilisateur>(`${this.apiUrl}/${id}`);
   }
 
-  create(payload: UtilisateurCreation): Observable<Utilisateur> {
-    return this.http.post<Utilisateur>(this.apiUrl, payload);
+  createUtilisateur(utilisateur: UtilisateurCreation): Observable<Utilisateur> {
+    return this.http.post<Utilisateur>(this.apiUrl, utilisateur);
   }
 
-  update(id: number, utilisateur: Utilisateur): Observable<Utilisateur> {
+  updateUtilisateur(id: number, utilisateur: Utilisateur): Observable<Utilisateur> {
     return this.http.put<Utilisateur>(`${this.apiUrl}/${id}`, utilisateur);
   }
 
-  delete(id: number): Observable<void> {
+  // le back renvoie 204 donc rien dans la reponse
+  deleteUtilisateur(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

@@ -1,0 +1,9 @@
+/* juste un peu de marge, le vrai style ce sera au TP2 avec Material */
+:host {
+  display: block;
+  padding: 16px;
+}
+
+.erreur {
+  color: red;
+}

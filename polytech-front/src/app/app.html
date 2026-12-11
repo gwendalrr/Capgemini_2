@@ -1,16 +1,19 @@
 <h1>{{ title() }}</h1>
 
-<button type="button" (click)="loadUtilisateurs()">Charger les utilisateurs</button>
+<!-- relance l'appel au back -->
+<button mat-flat-button type="button" (click)="refresh()">Recharger les utilisateurs</button>
 
-@if (errorMessage()) {
-<p>{{ errorMessage() }}</p>
+<!-- nouveau control flow @if / @for / @empty (CM2) -->
+@if (isLoading()) {
+  <p>Chargement...</p>
+} @else if (errorMessage()) {
+  <p class="erreur">{{ errorMessage() }}</p>
+} @else {
+  <ul>
+    @for (utilisateur of utilisateurs(); track utilisateur.id) {
+      <li>{{ utilisateur.prenom }} {{ utilisateur.nom }} - {{ utilisateur.mail }}</li>
+    } @empty {
+      <li>Aucun utilisateur en base pour l'instant.</li>
+    }
+  </ul>
 }
-
-<!-- dans le DTO java le champ s'appelle mail et pas email -->
-<ul>
-  @for (utilisateur of utilisateurs(); track utilisateur.id) {
-  <li>{{ utilisateur.prenom }} {{ utilisateur.nom }} - {{ utilisateur.mail }} ({{ utilisateur.id }})</li>
-  } @empty {
-  <li>Aucun utilisateur chargé pour l'instant.</li>
-  }
-</ul>

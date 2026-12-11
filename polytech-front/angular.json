@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "mon-tp-front": {
+    "projet-crud": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -55,10 +55,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "mon-tp-front:build:production"
+              "buildTarget": "projet-crud:build:production"
             },
             "development": {
-              "buildTarget": "mon-tp-front:build:development"
+              "buildTarget": "projet-crud:build:development"
             }
           },
           "defaultConfiguration": "development",
