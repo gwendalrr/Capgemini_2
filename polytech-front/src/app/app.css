@@ -2,6 +2,7 @@
 .barre {
   --mat-toolbar-container-background-color: var(--mat-sys-primary);
   --mat-toolbar-container-text-color: var(--mat-sys-on-primary);
+  --mat-icon-button-icon-color: var(--mat-sys-on-primary);
   gap: 8px;
 }
 
@@ -12,6 +13,14 @@
 
 .actif {
   text-decoration: underline;
+}
+
+.espace {
+  flex: 1;
+}
+
+.connecte {
+  font-size: 14px;
 }
 
 .contenu {

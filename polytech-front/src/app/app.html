@@ -3,8 +3,23 @@
   <span class="titre">{{ title() }}</span>
   <!-- routerLinkActive ajoute la classe "actif" sur le lien de la page courante -->
   <a mat-button routerLink="/boites" routerLinkActive="actif">Données</a>
+  <a mat-button routerLink="/carte" routerLinkActive="actif">Carte</a>
   <a mat-button routerLink="/utilisateurs" routerLinkActive="actif">Utilisateurs</a>
   <a mat-button routerLink="/reservations" routerLinkActive="actif">Réservations</a>
+
+  <!-- pousse la suite tout a droite -->
+  <span class="espace"></span>
+
+  @if (authService.currentUser(); as utilisateur) {
+    <span class="connecte">{{ utilisateur.prenom }} {{ utilisateur.nom }}</span>
+    <button mat-icon-button type="button" title="Se déconnecter" aria-label="Se déconnecter" (click)="deconnexion()">
+      <mat-icon>logout</mat-icon>
+    </button>
+  } @else {
+    <a mat-icon-button routerLink="/connexion" title="Se connecter" aria-label="Se connecter">
+      <mat-icon>login</mat-icon>
+    </a>
+  }
 </mat-toolbar>
 
 <!-- ici Angular affiche le composant de la route courante -->
