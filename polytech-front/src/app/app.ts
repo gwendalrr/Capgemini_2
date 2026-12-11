@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { UserService } from './services/user.service';
-import { User } from './models/user.model';
+import { UtilisateurService } from './services/utilisateur.service';
+import { Utilisateur } from './models/utilisateur.model';
 
 @Component({
   selector: 'app-root',
@@ -8,20 +8,22 @@ import { User } from './models/user.model';
   styleUrl: './app.css'
 })
 export class App {
-  private readonly userService = inject(UserService);
+  // on utilise le service des utilisateurs (UserService n'existait pas)
+  private readonly utilisateurService = inject(UtilisateurService);
 
   protected readonly title = signal('Mon super TP');
-  protected readonly users = signal<User[]>([]);
+  protected readonly utilisateurs = signal<Utilisateur[]>([]);
   protected readonly errorMessage = signal<string>('');
 
-  protected loadUsers(): void {
+  // appelle GET /api/utilisateurs via le proxy pour tester la connexion avec le back
+  protected loadUtilisateurs(): void {
     this.errorMessage.set('');
-    this.userService.getUsers().subscribe({
+    this.utilisateurService.getAll().subscribe({
       next: (data) => {
-        this.users.set(data);
+        this.utilisateurs.set(data);
       },
       error: () => {
-        this.errorMessage.set('Impossible de joindre /api/users (vérifie que le back tourne sur le port 8080).');
+        this.errorMessage.set('Impossible de joindre /api/utilisateurs (vérifie que le back tourne sur le port 8080).');
       }
     });
   }
