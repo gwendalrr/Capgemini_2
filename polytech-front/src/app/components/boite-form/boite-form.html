@@ -1,0 +1,46 @@
+<h2 class="titre-page">{{ boiteId() ? 'Modifier une donnée' : 'Créer une donnée' }}</h2>
+
+<form class="formulaire" [formGroup]="boiteForm" (ngSubmit)="onSubmit()">
+  <mat-form-field>
+    <mat-label>Nom</mat-label>
+    <input matInput formControlName="nom" />
+    @if (boiteForm.controls.nom.hasError('required')) {
+      <mat-error>Le nom est obligatoire</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Description</mat-label>
+    <textarea matInput formControlName="description"></textarea>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Quantité</mat-label>
+    <input matInput type="number" min="0" formControlName="quantite" />
+    @if (boiteForm.controls.quantite.hasError('min')) {
+      <mat-error>La quantité ne peut pas être négative</mat-error>
+    }
+  </mat-form-field>
+
+  <div class="ligne">
+    <mat-form-field>
+      <mat-label>Latitude</mat-label>
+      <input matInput type="number" step="any" formControlName="latitude" />
+      <mat-error>Latitude entre -90 et 90</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Longitude</mat-label>
+      <input matInput type="number" step="any" formControlName="longitude" />
+      <mat-error>Longitude entre -180 et 180</mat-error>
+    </mat-form-field>
+  </div>
+
+  <div class="boutons">
+    <a mat-button routerLink="/boites">Annuler</a>
+    <!-- bouton grise tant que le formulaire est pas valide -->
+    <button mat-flat-button type="submit" [disabled]="boiteForm.invalid">
+      {{ boiteId() ? 'Modifier' : 'Créer' }}
+    </button>
+  </div>
+</form>

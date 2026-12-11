@@ -1,0 +1,42 @@
+<h3 class="titre-page">{{ reservation() ? 'Modifier la réservation' : 'Nouvelle réservation' }}</h3>
+
+<form class="formulaire" [formGroup]="reservationForm" (ngSubmit)="onSubmit()">
+  <mat-form-field>
+    <mat-label>Lieu</mat-label>
+    <mat-select formControlName="boiteId">
+      @for (boite of boites(); track boite.id) {
+        <mat-option [value]="boite.id">{{ boite.nom }}</mat-option>
+      }
+    </mat-select>
+    <mat-error>Choisis un lieu</mat-error>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Quantité réservée</mat-label>
+    <input matInput type="number" min="1" formControlName="reservation" />
+    <mat-error>Au moins 1</mat-error>
+  </mat-form-field>
+
+  <div class="ligne">
+    <mat-form-field>
+      <mat-label>Début</mat-label>
+      <input matInput type="datetime-local" formControlName="dateDebut" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Fin</mat-label>
+      <input matInput type="datetime-local" formControlName="dateFin" />
+    </mat-form-field>
+  </div>
+
+  @if (reservationForm.hasError('datesInvalides')) {
+    <p class="erreur">La date de fin doit être après la date de début</p>
+  }
+
+  <div class="boutons">
+    <button mat-button type="button" (click)="annule.emit()">Annuler</button>
+    <button mat-flat-button type="submit" [disabled]="reservationForm.invalid">
+      {{ reservation() ? 'Modifier' : 'Créer' }}
+    </button>
+  </div>
+</form>

@@ -1,0 +1,59 @@
+<div class="entete">
+  <h2>Boites à livres</h2>
+  <a mat-flat-button class="btn-ajouter" routerLink="/boites/nouvelle">
+    <mat-icon>add</mat-icon> Ajouter
+  </a>
+</div>
+
+<div class="tableau">
+  <table mat-table [dataSource]="dataSource">
+    <!-- une ng-container par colonne -->
+    <ng-container matColumnDef="nom">
+      <th mat-header-cell *matHeaderCellDef>Nom</th>
+      <td mat-cell *matCellDef="let boite">{{ boite.nom }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="description">
+      <th mat-header-cell *matHeaderCellDef>Description</th>
+      <td mat-cell *matCellDef="let boite">{{ boite.description }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="quantite">
+      <th mat-header-cell *matHeaderCellDef>Quantité</th>
+      <td mat-cell *matCellDef="let boite">{{ boite.quantite }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="pointGeo">
+      <th mat-header-cell *matHeaderCellDef>PointGeo</th>
+      <td mat-cell *matCellDef="let boite">
+        @if (boite.latitude && boite.longitude) {
+          {{ boite.latitude }},{{ boite.longitude }}
+        } @else {
+          -
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>Actions</th>
+      <td mat-cell *matCellDef="let boite">
+        <a mat-button [routerLink]="['/boites', boite.id]"><mat-icon>edit</mat-icon> Modifier</a>
+        @if (authService.isAuthenticated()) {
+          <button mat-icon-button class="btn-supprimer" type="button" aria-label="Supprimer" (click)="supprimer(boite)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        }
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+    <!-- ligne affichee quand le tableau est vide -->
+    <tr class="mat-mdc-row" *matNoDataRow>
+      <td class="mat-mdc-cell" [attr.colspan]="displayedColumns.length">Aucune boite pour l'instant</td>
+    </tr>
+  </table>
+
+  <mat-paginator [pageSizeOptions]="[5, 10, 20]" [pageSize]="5" showFirstLastButtons aria-label="Choisir la page" />
+</div>

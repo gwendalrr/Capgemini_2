@@ -1,0 +1,9 @@
+/* il faut donner une hauteur a la carte sinon elle fait 0px */
+.map-container {
+  height: 75vh;
+  box-shadow: var(--mat-sys-level2);
+}
+
+#map {
+  height: 100%;
+}

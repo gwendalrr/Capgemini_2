@@ -1,0 +1,43 @@
+<h2 class="titre-page">{{ utilisateurId() ? 'Modifier un utilisateur' : 'Créer un utilisateur' }}</h2>
+
+<form class="formulaire" [formGroup]="utilisateurForm" (ngSubmit)="onSubmit()">
+  <mat-form-field>
+    <mat-label>Nom</mat-label>
+    <input matInput formControlName="nom" />
+    <mat-error>Le nom est obligatoire</mat-error>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Prénom</mat-label>
+    <input matInput formControlName="prenom" />
+    <mat-error>Le prénom est obligatoire</mat-error>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Mail</mat-label>
+    <input matInput type="email" formControlName="mail" />
+    <mat-error>Mail obligatoire et valide</mat-error>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Username</mat-label>
+    <input matInput formControlName="username" />
+    <mat-error>Le username est obligatoire</mat-error>
+  </mat-form-field>
+
+  <!-- le mot de passe seulement a la creation -->
+  @if (!utilisateurId()) {
+    <mat-form-field>
+      <mat-label>Mot de passe</mat-label>
+      <input matInput type="password" formControlName="password" />
+      <mat-error>Au moins 4 caractères</mat-error>
+    </mat-form-field>
+  }
+
+  <div class="boutons">
+    <a mat-button [routerLink]="authService.isAuthenticated() ? '/utilisateurs' : '/connexion'">Annuler</a>
+    <button mat-flat-button type="submit" [disabled]="utilisateurForm.invalid">
+      {{ utilisateurId() ? 'Modifier' : 'Créer' }}
+    </button>
+  </div>
+</form>

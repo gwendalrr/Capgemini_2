@@ -1,0 +1,44 @@
+<h2>Réservations</h2>
+
+<!-- 1. choix de l'utilisateur -->
+<mat-form-field class="choix-utilisateur">
+  <mat-label>Choisir un utilisateur</mat-label>
+  <mat-select (selectionChange)="choisirUtilisateur($event.value)">
+    @for (utilisateur of utilisateurs(); track utilisateur.id) {
+      <mat-option [value]="utilisateur">{{ utilisateur.prenom }} {{ utilisateur.nom }} ({{ utilisateur.mail }})</mat-option>
+    } @empty {
+      <mat-option disabled>Aucun utilisateur, il faut en créer un dans l'onglet Utilisateurs</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+
+@if (utilisateurChoisi(); as utilisateur) {
+  <!-- 2. formulaire de creation / modif (composant enfant) -->
+  @if (afficherFormulaire()) {
+    <app-reservation-form
+      [utilisateurId]="utilisateur.id"
+      [boites]="boites()"
+      [reservation]="reservationAModifier()"
+      (enregistre)="onEnregistre()"
+      (annule)="fermerFormulaire()"
+    />
+  } @else {
+    <div class="entete">
+      <span></span>
+      <button mat-flat-button class="btn-ajouter" type="button" (click)="ajouter()">
+        <mat-icon>add</mat-icon> Ajouter
+      </button>
+    </div>
+  }
+
+  <!-- 3. tableau des reservations (composant enfant) -->
+  <app-reservation-list
+    [reservations]="reservations()"
+    [boites]="boites()"
+    [utilisateur]="utilisateur"
+    (modifier)="modifier($event)"
+    (supprimer)="supprimer($event)"
+  />
+} @else {
+  <p>Choisis un utilisateur pour voir ses réservations.</p>
+}
