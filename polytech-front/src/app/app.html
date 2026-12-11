@@ -1,0 +1,15 @@
+<h1>{{ title() }}</h1>
+
+<button type="button" (click)="loadUsers()">Charger les utilisateurs</button>
+
+@if (errorMessage()) {
+<p>{{ errorMessage() }}</p>
+}
+
+<ul>
+  @for (user of users(); track user.id) {
+  <li>{{ user.email }} ({{ user.id }})</li>
+  } @empty {
+  <li>Aucun utilisateur chargé pour l'instant.</li>
+  }
+</ul>
