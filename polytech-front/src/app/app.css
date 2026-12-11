@@ -1,9 +1,19 @@
-/* juste un peu de marge, le vrai style ce sera au TP2 avec Material */
-:host {
-  display: block;
-  padding: 16px;
+/* barre violette comme sur les captures du TP */
+.barre {
+  --mat-toolbar-container-background-color: var(--mat-sys-primary);
+  --mat-toolbar-container-text-color: var(--mat-sys-on-primary);
+  gap: 8px;
 }
 
-.erreur {
-  color: red;
+.titre {
+  font-weight: bold;
+  margin-right: 16px;
+}
+
+.actif {
+  text-decoration: underline;
+}
+
+.contenu {
+  padding: 16px;
 }

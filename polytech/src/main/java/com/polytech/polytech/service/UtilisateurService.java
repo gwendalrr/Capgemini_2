@@ -8,10 +8,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.polytech.polytech.dto.CreateUtilisateurDTO;
 import com.polytech.polytech.dto.EntityDTOMapper;
+import com.polytech.polytech.dto.LoginDTO;
 import com.polytech.polytech.dto.UtilisateurDTO;
 import com.polytech.polytech.entity.Utilisateur;
 import com.polytech.polytech.exception.BadRequestException;
 import com.polytech.polytech.exception.NotFoundException;
+import com.polytech.polytech.exception.UnauthorizedException;
 import com.polytech.polytech.repository.UtilisateurRepository;
 
 // Service des utilisateurs : CRUD + regles metier (mail et username uniques)
@@ -85,6 +87,16 @@ public class UtilisateurService {
             throw new NotFoundException("Utilisateur introuvable : " + id);
         }
         utilisateurRepository.deleteById(id);
+    }
+
+    // connexion (TP3 front) : on cherche l'utilisateur par son username et on compare le mot de passe
+    // le mdp est en clair dans la base pour l'instant (pas de hash, c'est un TP)
+    // meme message si le username ou le mdp est faux, comme ça on dit pas lequel est bon
+    public UtilisateurDTO login(LoginDTO dto) {
+        Utilisateur utilisateur = utilisateurRepository.findByUsername(dto.username())
+                .filter(u -> u.getPassword().equals(dto.password()))
+                .orElseThrow(() -> new UnauthorizedException("Username ou mot de passe incorrect"));
+        return mapper.toDto(utilisateur);
     }
 
     // récupère l'entité ou leve une NotFoundException (-> 404)

@@ -1,23 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { provideRouter } from '@angular/router';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from './app';
 
-// test du composant principal, HttpTestingController remplace le vrai back (CM4)
+// test du composant principal (barre de navigation)
 describe('App', () => {
-  let httpMock: HttpTestingController;
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideHttpClient(), provideHttpClientTesting()]
+      providers: [provideRouter([])]
     }).compileComponents();
-    httpMock = TestBed.inject(HttpTestingController);
-  });
-
-  afterEach(() => {
-    httpMock.verify(); // verifie qu'il reste pas de requete en attente
   });
 
   it('should create the app', () => {
@@ -25,19 +17,14 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should display the users from the API', async () => {
-    // Arrange
+  it('should display the title and the links', async () => {
+    // Arrange & Act
     const fixture = TestBed.createComponent(App);
-
-    // Act : detectChanges lance ngOnInit donc le GET
-    fixture.detectChanges();
-    const req = httpMock.expectOne('/api/utilisateurs');
-    expect(req.request.method).toBe('GET');
-    req.flush([{ id: 1, nom: 'Dupont', prenom: 'Jean', mail: 'jean@test.fr', username: 'jdupont' }]);
     await fixture.whenStable();
 
     // Assert
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('li')?.textContent).toContain('Jean Dupont');
+    expect(compiled.querySelector('.titre')?.textContent).toContain('Open Data Polytech 2026');
+    expect(compiled.querySelectorAll('mat-toolbar a').length).toBe(3);
   });
 });

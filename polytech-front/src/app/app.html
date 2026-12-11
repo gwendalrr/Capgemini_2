@@ -1,19 +1,13 @@
-<h1>{{ title() }}</h1>
+<!-- barre de navigation en haut, comme sur les captures du sujet -->
+<mat-toolbar class="barre">
+  <span class="titre">{{ title() }}</span>
+  <!-- routerLinkActive ajoute la classe "actif" sur le lien de la page courante -->
+  <a mat-button routerLink="/boites" routerLinkActive="actif">Données</a>
+  <a mat-button routerLink="/utilisateurs" routerLinkActive="actif">Utilisateurs</a>
+  <a mat-button routerLink="/reservations" routerLinkActive="actif">Réservations</a>
+</mat-toolbar>
 
-<!-- relance l'appel au back -->
-<button mat-flat-button type="button" (click)="refresh()">Recharger les utilisateurs</button>
-
-<!-- nouveau control flow @if / @for / @empty (CM2) -->
-@if (isLoading()) {
-  <p>Chargement...</p>
-} @else if (errorMessage()) {
-  <p class="erreur">{{ errorMessage() }}</p>
-} @else {
-  <ul>
-    @for (utilisateur of utilisateurs(); track utilisateur.id) {
-      <li>{{ utilisateur.prenom }} {{ utilisateur.nom }} - {{ utilisateur.mail }}</li>
-    } @empty {
-      <li>Aucun utilisateur en base pour l'instant.</li>
-    }
-  </ul>
-}
+<!-- ici Angular affiche le composant de la route courante -->
+<main class="contenu">
+  <router-outlet />
+</main>

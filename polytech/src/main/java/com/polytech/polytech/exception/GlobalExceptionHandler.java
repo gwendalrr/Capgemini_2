@@ -26,6 +26,12 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
+    // 401 : mauvais username / mot de passe a la connexion
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<ErreurDTO> handleUnauthorized(UnauthorizedException e) {
+        return buildResponse(HttpStatus.UNAUTHORIZED, e.getMessage());
+    }
+
     // 400 : regle metier pas respectée
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<ErreurDTO> handleBadRequest(BadRequestException e) {

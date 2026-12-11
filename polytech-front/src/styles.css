@@ -1,1 +1,63 @@
-/* You can add global styles to this file, and also import other style files */
+/* styles globaux, utilises par plusieurs pages */
+
+.entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+/* tableau avec une petite ombre comme sur les captures */
+.tableau {
+  box-shadow: var(--mat-sys-level2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.tableau table {
+  width: 100%;
+}
+
+/* bouton jaune "Ajouter" */
+.btn-ajouter {
+  --mat-button-filled-container-color: #ffd740;
+  --mat-button-filled-label-text-color: #000;
+}
+
+/* poubelle rouge */
+.btn-supprimer {
+  --mat-icon-button-icon-color: #e53935;
+  color: #e53935;
+}
+
+/* formulaires centres */
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.formulaire mat-form-field {
+  width: 300px;
+}
+
+.ligne {
+  display: flex;
+  gap: 16px;
+}
+
+.boutons {
+  display: flex;
+  gap: 8px;
+}
+
+.titre-page {
+  text-align: center;
+}
+
+.erreur {
+  color: #e53935;
+}

@@ -3,6 +3,7 @@ package com.polytech.polytech.dto;
 import org.springframework.stereotype.Component;
 
 import com.polytech.polytech.entity.Boite;
+import com.polytech.polytech.entity.Coordonnees;
 import com.polytech.polytech.entity.Reservation;
 import com.polytech.polytech.entity.Utilisateur;
 
@@ -23,7 +24,11 @@ public class EntityDTOMapper {
 
     public BoiteDTO toDto(Boite b) {
         if (b == null) return null;
-        return new BoiteDTO(b.getId(), b.getNom(), b.getQuantite(), b.getDescription());
+        // une boite a pas forcement de coordonnées, dans ce cas on renvoie null
+        Coordonnees c = b.getCoordonnees();
+        String latitude = c != null ? c.getLatitude() : null;
+        String longitude = c != null ? c.getLongitude() : null;
+        return new BoiteDTO(b.getId(), b.getNom(), b.getQuantite(), b.getDescription(), latitude, longitude);
     }
 
     public ReservationDTO toDto(Reservation r) {

@@ -15,10 +15,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.polytech.polytech.dto.CreateUtilisateurDTO;
 import com.polytech.polytech.dto.EntityDTOMapper;
+import com.polytech.polytech.dto.LoginDTO;
 import com.polytech.polytech.dto.UtilisateurDTO;
 import com.polytech.polytech.entity.Utilisateur;
 import com.polytech.polytech.exception.BadRequestException;
 import com.polytech.polytech.exception.NotFoundException;
+import com.polytech.polytech.exception.UnauthorizedException;
 import com.polytech.polytech.repository.UtilisateurRepository;
 
 // Test unitaire du service avec Mockito (comme dans le CM3)
@@ -68,5 +70,29 @@ class UtilisateurServiceTest {
         when(utilisateurRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(NotFoundException.class, () -> utilisateurService.findById(99L));
+    }
+
+    // ----- connexion (TP3 front) -----
+
+    @Test
+    void login_GoodPassword_ShouldReturnUser() {
+        Utilisateur u = new Utilisateur("Dupont", "Lea", "lea@mail.fr", "lea");
+        u.setId(1L);
+        u.setPassword("secret");
+        when(utilisateurRepository.findByUsername("lea")).thenReturn(Optional.of(u));
+
+        UtilisateurDTO result = utilisateurService.login(new LoginDTO("lea", "secret"));
+
+        assertEquals("lea@mail.fr", result.mail());
+    }
+
+    @Test
+    void login_BadPassword_ShouldThrowUnauthorized() {
+        Utilisateur u = new Utilisateur("Dupont", "Lea", "lea@mail.fr", "lea");
+        u.setPassword("secret");
+        when(utilisateurRepository.findByUsername("lea")).thenReturn(Optional.of(u));
+
+        assertThrows(UnauthorizedException.class,
+                () -> utilisateurService.login(new LoginDTO("lea", "mauvais")));
     }
 }

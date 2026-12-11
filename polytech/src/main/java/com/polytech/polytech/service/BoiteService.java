@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.polytech.polytech.dto.BoiteDTO;
 import com.polytech.polytech.dto.EntityDTOMapper;
 import com.polytech.polytech.entity.Boite;
+import com.polytech.polytech.entity.Coordonnees;
 import com.polytech.polytech.exception.BadRequestException;
 import com.polytech.polytech.exception.NotFoundException;
 import com.polytech.polytech.repository.BoiteRepository;
@@ -39,6 +40,7 @@ public class BoiteService {
         verifierQuantite(dto.quantite());
         Boite boite = mapper.fromCreate(dto);
         boite.setId(null); // id généré par la base
+        majCoordonnees(boite, dto);
         return mapper.toDto(boiteRepository.save(boite));
     }
 
@@ -49,6 +51,7 @@ public class BoiteService {
         existing.setNom(dto.nom());
         existing.setQuantite(dto.quantite());
         existing.setDescription(dto.description());
+        majCoordonnees(existing, dto);
         // le save est pas obligatoire vu que la classe est @Transactional, mais c'est plus clair
         return mapper.toDto(boiteRepository.save(existing));
     }
@@ -63,6 +66,25 @@ public class BoiteService {
     private Boite getBoite(Long id) {
         return boiteRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Boite introuvable : " + id));
+    }
+
+    // met a jour (ou crée) les coordonnées GPS de la boite
+    // le cascade ALL dans Boite fait que le save de la boite enregistre aussi les coordonnées
+    private void majCoordonnees(Boite boite, BoiteDTO dto) {
+        if (dto.latitude() == null && dto.longitude() == null) {
+            return; // rien envoyé, on garde les anciennes
+        }
+        if (dto.latitude() == null || dto.longitude() == null) {
+            throw new BadRequestException("Il faut la latitude ET la longitude");
+        }
+        Coordonnees coordonnees = boite.getCoordonnees();
+        if (coordonnees == null) {
+            coordonnees = new Coordonnees();
+            coordonnees.setBoite(boite);
+            boite.setCoordonnees(coordonnees);
+        }
+        coordonnees.setLatitude(dto.latitude());
+        coordonnees.setLongitude(dto.longitude());
     }
 
     // regle metier : pas de quantité negative -> 400
