@@ -1,0 +1,21 @@
+# Fichiers compilés Java
+*.class
+target/
+bin/
+out/
+
+# Configurations IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+
+# Configurations VS Code
+.vscode/
+
+# Divers OS
+.DS_Store
+Thumbs.db
+# Angular / Node
+node_modules/
+.angular/
+dist/

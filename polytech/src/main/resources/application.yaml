@@ -1,0 +1,23 @@
+# Fichier de configuration de l'application Spring Boot.
+spring:
+  application:
+    # Nom de l'application (affiché dans les logs).
+    name: polytech
+
+  # Connexion à la base de données (demandé au TP 1).
+  datasource:
+    # Adresse de la base : SGBD MariaDB, sur ce PC (localhost), port 3306, base "boite".
+    url: jdbc:mariadb://localhost:3306/boite
+    # Utilisateur et mot de passe MariaDB.
+    username: root
+    password: root
+    # Driver JDBC qui permet à Java de parler à MariaDB.
+    driver-class-name: org.mariadb.jdbc.Driver
+
+  # Configuration de JPA / Hibernate (l'outil qui fait le lien entre les entités Java et les tables).
+  jpa:
+    properties:
+      # Indique à Hibernate qu'il génère du SQL adapté à MariaDB.
+      hibernate.dialect: org.hibernate.dialect.MariaDBDialect
+    # Affiche dans la console les requêtes SQL exécutées (pratique pour déboguer).
+    show-sql: true
