@@ -1,23 +1,24 @@
 package com.polytech.polytech.service;
 
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.polytech.polytech.dto.EntityDTOMapper;
 import com.polytech.polytech.dto.ReservationDTO;
-import com.polytech.polytech.dto.ReservationMapper;
-import com.polytech.polytech.entity.BoiteEntity;
-import com.polytech.polytech.entity.ReservationEntity;
-import com.polytech.polytech.entity.UtilisateurEntity;
+import com.polytech.polytech.entity.Boite;
+import com.polytech.polytech.entity.Reservation;
+import com.polytech.polytech.entity.Utilisateur;
 import com.polytech.polytech.exception.BadRequestException;
 import com.polytech.polytech.exception.NotFoundException;
 import com.polytech.polytech.repository.BoiteRepository;
 import com.polytech.polytech.repository.ReservationRepository;
 import com.polytech.polytech.repository.UtilisateurRepository;
-import java.util.List;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Service des réservations : opérations CRUD + règles métier.
- * Il a besoin de 3 repositories, car une réservation relie un utilisateur et une boîte.
- */
+// Service des reservations
+// il a besoin de 3 repositories car une reservation relie un utilisateur et une boite
 @Service
 @Transactional
 public class ReservationService {
@@ -25,88 +26,84 @@ public class ReservationService {
     private final ReservationRepository reservationRepository;
     private final UtilisateurRepository utilisateurRepository;
     private final BoiteRepository boiteRepository;
+    private final EntityDTOMapper mapper;
 
-    // Injection par constructeur des 3 repositories.
-    public ReservationService(
-            ReservationRepository reservationRepository,
-            UtilisateurRepository utilisateurRepository,
-            BoiteRepository boiteRepository
-    ) {
+    @Autowired
+    public ReservationService(ReservationRepository reservationRepository,
+                              UtilisateurRepository utilisateurRepository,
+                              BoiteRepository boiteRepository,
+                              EntityDTOMapper mapper) {
         this.reservationRepository = reservationRepository;
         this.utilisateurRepository = utilisateurRepository;
         this.boiteRepository = boiteRepository;
+        this.mapper = mapper;
     }
 
-    // READ (liste) : toutes les réservations, converties en DTO.
-    public List<ReservationDTO> getAll() {
-        return reservationRepository.findAll()
-                .stream()
-                .map(ReservationMapper::toDTO)
-                .toList();
+    public List<ReservationDTO> findAll() {
+        return reservationRepository.findAll().stream().map(mapper::toDto).toList();
     }
 
-    // READ (unitaire) : une réservation par son id, ou NotFoundException.
-    public ReservationDTO getById(Long id) {
-        ReservationEntity entity = reservationRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Réservation introuvable avec l'id : " + id));
-        return ReservationMapper.toDTO(entity);
+    public ReservationDTO findById(Long id) {
+        return mapper.toDto(getReservation(id));
     }
 
-    // CREATE : crée une réservation.
+    // reservations d'un utilisateur (404 si l'utilisateur existe pas)
+    public List<ReservationDTO> findByUtilisateur(Long utilisateurId) {
+        if (!utilisateurRepository.existsById(utilisateurId)) {
+            throw new NotFoundException("Utilisateur introuvable : " + utilisateurId);
+        }
+        return reservationRepository.findByUtilisateurId(utilisateurId).stream().map(mapper::toDto).toList();
+    }
+
     public ReservationDTO create(ReservationDTO dto) {
-        // [TP 3] Format : l'utilisateur et la boîte sont obligatoires pour réserver.
-        if (dto == null || dto.utilisateurId() == null || dto.boiteId() == null) {
-            throw new BadRequestException("utilisateurId et boiteId sont obligatoires");
-        }
-        // Règle métier : la date de fin ne peut pas être avant la date de début.
-        if (dto.dateDebut() != null && dto.dateFin() != null && dto.dateFin().isBefore(dto.dateDebut())) {
-            throw new BadRequestException("La date de fin doit être postérieure à la date de début");
-        }
-        // Cohérence : l'utilisateur et la boîte doivent exister en base.
-        UtilisateurEntity utilisateur = utilisateurRepository.findById(dto.utilisateurId())
-                .orElseThrow(() -> new NotFoundException("Utilisateur introuvable avec l'id : " + dto.utilisateurId()));
-        BoiteEntity boite = boiteRepository.findById(dto.boiteId())
-                .orElseThrow(() -> new NotFoundException("Boîte introuvable avec l'id : " + dto.boiteId()));
+        verifierDates(dto);
+        // l'utilisateur et la boite doivent exister en base
+        Utilisateur utilisateur = getUtilisateur(dto.utilisateurId());
+        Boite boite = getBoite(dto.boiteId());
 
-        // Conversion DTO -> Entity, avec l'utilisateur et la boîte chargés depuis la base.
-        ReservationEntity entity = ReservationMapper.toEntity(dto, utilisateur, boite);
-        entity.setId(null); // L'id est généré par la base.
-        ReservationEntity saved = reservationRepository.save(entity); // INSERT
-        return ReservationMapper.toDTO(saved);
+        Reservation reservation = mapper.fromCreate(dto, utilisateur, boite);
+        reservation.setId(null);
+        return mapper.toDto(reservationRepository.save(reservation));
     }
 
-    // UPDATE : modifie une réservation existante.
     public ReservationDTO update(Long id, ReservationDTO dto) {
-        ReservationEntity existing = reservationRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Réservation introuvable avec l'id : " + id));
-        // Même règle sur les dates qu'à la création.
-        if (dto.dateDebut() != null && dto.dateFin() != null && dto.dateFin().isBefore(dto.dateDebut())) {
-            throw new BadRequestException("La date de fin doit être postérieure à la date de début");
-        }
-        // Si un nouvel utilisateur est fourni, on vérifie qu'il existe avant de l'associer.
-        if (dto.utilisateurId() != null) {
-            UtilisateurEntity utilisateur = utilisateurRepository.findById(dto.utilisateurId())
-                    .orElseThrow(() -> new NotFoundException("Utilisateur introuvable avec l'id : " + dto.utilisateurId()));
-            existing.setUtilisateur(utilisateur);
-        }
-        // Idem pour la boîte.
-        if (dto.boiteId() != null) {
-            BoiteEntity boite = boiteRepository.findById(dto.boiteId())
-                    .orElseThrow(() -> new NotFoundException("Boîte introuvable avec l'id : " + dto.boiteId()));
-            existing.setBoite(boite);
-        }
+        Reservation existing = getReservation(id);
+        verifierDates(dto);
+
+        existing.setUtilisateur(getUtilisateur(dto.utilisateurId()));
+        existing.setBoite(getBoite(dto.boiteId()));
         existing.setReservation(dto.reservation());
         existing.setDateDebut(dto.dateDebut());
         existing.setDateFin(dto.dateFin());
-        ReservationEntity updated = reservationRepository.save(existing); // UPDATE
-        return ReservationMapper.toDTO(updated);
+        return mapper.toDto(reservationRepository.save(existing));
     }
 
-    // DELETE : supprime une réservation (NotFoundException si l'id n'existe pas).
     public void delete(Long id) {
         if (!reservationRepository.existsById(id)) {
-            throw new NotFoundException("Réservation introuvable avec l'id : " + id);
+            throw new NotFoundException("Reservation introuvable : " + id);
         }
         reservationRepository.deleteById(id);
+    }
+
+    private Reservation getReservation(Long id) {
+        return reservationRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Reservation introuvable : " + id));
+    }
+
+    private Utilisateur getUtilisateur(Long id) {
+        return utilisateurRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Utilisateur introuvable : " + id));
+    }
+
+    private Boite getBoite(Long id) {
+        return boiteRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Boite introuvable : " + id));
+    }
+
+    // regle metier : la date de fin doit etre apres la date de debut
+    private void verifierDates(ReservationDTO dto) {
+        if (dto.dateFin().isBefore(dto.dateDebut())) {
+            throw new BadRequestException("La date de fin doit etre apres la date de debut");
+        }
     }
 }

@@ -1,19 +1,13 @@
 package com.polytech.polytech.dto;
 
-/**
- * DTO (Data Transfer Object) d'une boîte : c'est l'objet échangé avec l'extérieur
- * (API, front Angular), à la place de l'entité.
- *
- * On utilise un "record" Java : une classe immuable dont le constructeur,
- * les accesseurs (id(), nom()...), equals, hashCode et toString sont générés automatiquement.
- *
- * Il ne contient que les données utiles, sans les relations JPA (coordonnées, réservations),
- * ce qui évite les boucles infinies lors de la conversion en JSON.
- */
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
+// DTO d'une boite, sans les relations (coordonnees, reservations)
+// sinon on a des boucles infinies quand Spring transforme en JSON
 public record BoiteDTO(
         Long id,
-        String nom,
-        Integer quantite,
+        @NotBlank String nom,
+        @NotNull Integer quantite,
         String description
-) {
-}
+) {}

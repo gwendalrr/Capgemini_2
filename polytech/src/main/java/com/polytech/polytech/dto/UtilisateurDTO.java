@@ -1,16 +1,14 @@
 package com.polytech.polytech.dto;
 
-/**
- * DTO d'un utilisateur (record Java immuable).
- *
- * Important : le mot de passe n'est volontairement PAS présent ici,
- * pour qu'il ne soit jamais renvoyé par l'API.
- */
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+
+// DTO renvoyé par l'API pour un utilisateur (et reçu pour le PUT)
+// pas de password ici exprès, on veut jamais le renvoyer
 public record UtilisateurDTO(
         Long id,
-        String nom,
-        String prenom,
-        String mail,
-        String username
-) {
-}
+        @NotBlank String nom,
+        @NotBlank String prenom,
+        @NotBlank @Email String mail,
+        @NotBlank String username
+) {}

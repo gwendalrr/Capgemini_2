@@ -1,13 +1,11 @@
 package com.polytech.polytech.repository;
 
-import com.polytech.polytech.entity.BoiteEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
-/**
- * Repository des boîtes (l'objet métier du projet) : accès à la table "boite".
- *
- * JpaRepository<BoiteEntity, Long> fournit déjà toutes les opérations CRUD
- * (save, findById, findAll, existsById, deleteById...). Spring génère l'implémentation.
- */
-public interface BoiteRepository extends JpaRepository<BoiteEntity, Long> {
+import com.polytech.polytech.entity.Boite;
+
+// le CRUD de base (save, findById, findAll, deleteById...) vient de JpaRepository
+@Repository
+public interface BoiteRepository extends JpaRepository<Boite, Long> {
 }
